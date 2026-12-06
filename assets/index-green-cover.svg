@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="300" viewBox="0 0 1600 300">
+  <defs>
+    <linearGradient id="green" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#459136"/>
+      <stop offset="1" stop-color="#2f6b24"/>
+    </linearGradient>
+    <radialGradient id="light" cx="15%" cy="0%" r="75%">
+      <stop offset="0" stop-color="#fff" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="shade" cx="100%" cy="100%" r="75%">
+      <stop offset="0" stop-color="#000" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="0" cy="0" r="1" fill="#fff" fill-opacity=".075"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="300" fill="url(#green)"/>
+  <rect width="1600" height="300" fill="url(#light)"/>
+  <rect width="1600" height="300" fill="url(#shade)"/>
+  <rect width="1600" height="300" fill="url(#dots)"/>
+  <g fill="#fff" text-anchor="middle" font-family="Montserrat, Arial, sans-serif">
+    <text x="800" y="124" font-size="28" font-weight="400">IPYG</text>
+    <text x="800" y="193" font-size="56" font-weight="400" font-family="'Open Sans', Arial, sans-serif">Who We Are</text>
+  </g>
+</svg>

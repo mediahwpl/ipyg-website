@@ -219,6 +219,7 @@ function fillNewsForm(item) {
   $('#newsForm').hidden = false;
   $('#newsId').value = item.id || '';
   $('#newsDate').value = item.date || '';
+  $('#newsRegion').value = item.region === 'intl' ? 'intl' : 'mn';
   $('#newsTitle').value = item.title || '';
   $('#newsText').value = item.text || '';
   $('#newsThumbnail').value = item.thumbnail || '';
@@ -266,6 +267,7 @@ $('#newsForm').addEventListener('submit', async (e) => {
   const id = $('#newsId').value;
   const payload = {
     date: $('#newsDate').value,
+    region: $('#newsRegion').value,
     title: $('#newsTitle').value.trim(),
     text: $('#newsText').value.trim(),
     thumbnail: $('#newsThumbnail').value,

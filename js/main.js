@@ -27,12 +27,62 @@ function fmtDate(iso) {
   return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())}`;
 }
 
-/* ---------- Мэдээ (index.html #newsGrid) ---------- */
+/* ---------- Мэдээ (news.html) ---------- */
+const newsGroups = [
+  { region: 'mn', gridId: 'newsGridMn' },
+  { region: 'intl', gridId: 'newsGridIntl' }
+];
+
+function renderNewsCards(grid, items) {
+  grid.innerHTML = '';
+  if (!items.length) {
+    grid.innerHTML = '<p class="news-empty">Одоогоор мэдээ нэмэгдээгүй байна.</p>';
+    return;
+  }
+  const icons = ['🕊️', '🎓', '🤝', '🎤', '📚', '🤲'];
+  items.slice(0, 6).forEach((item, i) => {
+    const card = document.createElement('article');
+    card.className = 'news-item';
+    const imageUrl = safeNewsImage(item.thumbnail);
+    if (imageUrl) {
+      const image = document.createElement('img');
+      image.className = 'news-thumb';
+      image.src = imageUrl;
+      image.alt = item.title || 'Мэдээний зураг';
+      card.append(image);
+    } else {
+      const placeholder = document.createElement('div');
+      placeholder.className = `ph-img ph-${(i % 8) + 1}`;
+      placeholder.textContent = icons[i % icons.length];
+      card.append(placeholder);
+    }
+    const body = document.createElement('div');
+    body.className = 'n-body';
+    const title = document.createElement('h4');
+    const titleLink = document.createElement('a');
+    titleLink.href = `news.html?id=${encodeURIComponent(item.id || '')}`;
+    titleLink.textContent = item.title || '';
+    title.append(titleLink);
+    const date = document.createElement('div');
+    date.className = 'n-date';
+    const excerpt = document.createElement('p');
+    excerpt.textContent = item.text || '';
+    const more = document.createElement('a');
+    more.className = 'news-read-more';
+    more.href = titleLink.href;
+    more.textContent = 'Дэлгэрэнгүй →';
+    body.append(title, date, excerpt, more);
+    card.append(body);
+    card.querySelector('.n-date').textContent = fmtDate(item.date);
+    grid.appendChild(card);
+  });
+}
+
 async function renderNews() {
-  const grid = document.getElementById('newsGrid');
-  if (!grid) return;
+  const listing = document.getElementById('newsListing');
+  if (!listing) return;
   const detail = document.getElementById('newsDetail');
-  const heading = document.getElementById('newsHeading');
+  const grids = newsGroups.map((group) => ({ ...group, el: document.getElementById(group.gridId) }));
   try {
     let news = [];
     try {
@@ -45,15 +95,10 @@ async function renderNews() {
       const data = await fetchJSON('data/news.json');
       news = Array.isArray(data) ? data : (Array.isArray(data.news) ? data.news : []);
     }
-    if (!news.length) {
-      grid.innerHTML = '<p class="news-empty">Одоогоор мэдээ нэмэгдээгүй байна.</p>';
-      return;
-    }
     const newsId = new URLSearchParams(location.search).get('id');
     if (newsId && detail) {
       const item = news.find((entry) => String(entry.id) === newsId);
-      grid.hidden = true;
-      if (heading) heading.hidden = true;
+      listing.hidden = true;
       detail.hidden = false;
       detail.replaceChildren();
       if (!item) {
@@ -95,49 +140,17 @@ async function renderNews() {
       return;
     }
     if (detail) { detail.hidden = true; detail.replaceChildren(); }
-    grid.hidden = false;
-    if (heading) heading.hidden = false;
-    news = news.slice(0, 6);
-    const icons = ['🕊️', '🎓', '🤝', '🎤', '📚', '🤲'];
-    grid.innerHTML = '';
-    news.forEach((item, i) => {
-      const card = document.createElement('article');
-      card.className = 'news-item';
-      const imageUrl = safeNewsImage(item.thumbnail);
-      if (imageUrl) {
-        const image = document.createElement('img');
-        image.className = 'news-thumb';
-        image.src = imageUrl;
-        image.alt = item.title || 'Мэдээний зураг';
-        card.append(image);
-      } else {
-        const placeholder = document.createElement('div');
-        placeholder.className = `ph-img ph-${(i % 8) + 1}`;
-        placeholder.textContent = icons[i % icons.length];
-        card.append(placeholder);
-      }
-      const body = document.createElement('div');
-      body.className = 'n-body';
-      const title = document.createElement('h4');
-      const titleLink = document.createElement('a');
-      titleLink.href = `news.html?id=${encodeURIComponent(item.id || '')}`;
-      titleLink.textContent = item.title || '';
-      title.append(titleLink);
-      const date = document.createElement('div');
-      date.className = 'n-date';
-      const excerpt = document.createElement('p');
-      excerpt.textContent = item.text || '';
-      const more = document.createElement('a');
-      more.className = 'news-read-more';
-      more.href = titleLink.href;
-      more.textContent = 'Дэлгэрэнгүй →';
-      body.append(title, date, excerpt, more);
-      card.append(body);
-      card.querySelector('.n-date').textContent = fmtDate(item.date);
-      grid.appendChild(card);
+    listing.hidden = false;
+    grids.forEach(({ region, el }) => {
+      if (!el) return;
+      const items = news.filter((item) => (item.region === 'intl' ? 'intl' : 'mn') === region);
+      renderNewsCards(el, items);
     });
+    initReveal(listing);
   } catch {
-    grid.innerHTML = '<p class="news-empty">Мэдээг уншихад алдаа гарлаа. Сервер ажиллаж байгаа эсэхийг шалгана уу.</p>';
+    grids.forEach(({ el }) => {
+      if (el) el.innerHTML = '<p class="news-empty">Мэдээг уншихад алдаа гарлаа. Сервер ажиллаж байгаа эсэхийг шалгана уу.</p>';
+    });
   }
 }
 
@@ -175,5 +188,42 @@ async function renderContact() {
   }
 }
 
+/* ---------- Гүйлгэх үед гарч ирэх animation ---------- */
+const revealSelector = [
+  '.full-row .inner > *',
+  '.work-feature',
+  '.program-card',
+  '.news-item',
+  '.membership-box',
+  '.timeline li',
+  '.history-fields article',
+  '.stat',
+  '.partner-list li',
+  '.activities-grid article',
+  '.yepc-benefit-cards article',
+  '.topic-grid li'
+].join(', ');
+
+const revealObserver = 'IntersectionObserver' in window
+  ? new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-visible');
+        revealObserver.unobserve(entry.target);
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' })
+  : null;
+
+function initReveal(root = document) {
+  document.documentElement.classList.add('js-reveal');
+  root.querySelectorAll(revealSelector).forEach((el) => {
+    if (el.hasAttribute('data-reveal')) return;
+    el.setAttribute('data-reveal', '');
+    if (revealObserver) revealObserver.observe(el);
+    else el.classList.add('is-visible');
+  });
+}
+
 renderNews();
 renderContact();
+initReveal();

@@ -1143,7 +1143,7 @@ p { margin-top: 0; margin-bottom: 20px; }
   text-align: center;
   white-space: normal;
 }
-.organization-brand img { width: min(100%, 300px); }
+.organization-brand img { width: min(100%, 300px); height: auto; aspect-ratio: 1366 / 758; object-fit: contain; }
 
 /* Дурсгалын зураг 400px */
 .dpcw-photo { max-width: 400px; margin: 0 auto; border-radius: 0; }
@@ -1369,3 +1369,151 @@ p { margin-top: 0; margin-bottom: 20px; }
   .yepc-benefit-cards article { min-height: auto; }
   .yepw-intro-copy { margin-bottom: 24px; padding: 4px 0 8px; }
 }
+
+/* ============================================================
+   YEPC: хөтөлбөрийн сэтгэгдлийн таб + гишүүнчлэл
+   ============================================================ */
+.yepc-program-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 6px; }
+.yepc-program-tab {
+  padding: 12px 22px;
+  border: 1px solid #dfe6dc;
+  border-radius: 999px;
+  background: #fff;
+  color: #4b5850;
+  font: 600 15px/1.3 "Noto Sans", Arial, sans-serif;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease;
+}
+.yepc-program-tab:hover { border-color: #b9d3b1; background: #f2f8ef; color: #285d36; }
+.yepc-program-tab.is-active {
+  border-color: #459136;
+  background: #459136;
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(69, 145, 54, .2);
+}
+.yepc-program-tab:focus-visible { outline: 3px solid rgba(69, 145, 54, .35); outline-offset: 2px; }
+.yepc-program-panel[hidden] { display: none; }
+.yepc-quote-empty {
+  margin-top: 16px;
+  padding: 34px 24px;
+  border: 1px dashed #cfdccb;
+  border-radius: 15px;
+  background: #f8faf7;
+  color: #59635b;
+  text-align: center;
+}
+.yepc-quote-empty strong { display: block; margin-bottom: 6px; color: #285d36; font-size: 18px; }
+.yepc-quote-empty p { margin: 0; line-height: 1.7; }
+
+.membership-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 32px 36px;
+  border: 1px solid #dce9d7;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #f3f8ef, #e9f2e4);
+  box-shadow: 0 8px 22px rgba(32, 46, 35, .045);
+}
+.membership-copy h3 { margin: 0 0 8px; color: #2f6c3b; font-size: 25px; line-height: 1.3; }
+.membership-copy p { max-width: 680px; margin: 0; color: #405146; line-height: 1.75; text-align: left; }
+.membership-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  gap: 8px;
+  padding: 14px 26px;
+  border-radius: 999px;
+  background: #459136;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 10px 22px rgba(69, 145, 54, .22);
+  transition: background .18s ease, transform .18s ease;
+}
+.membership-btn:hover { background: #33782a; color: #fff; transform: translateY(-2px); }
+.yepc-membership-cta { margin-top: 34px; }
+
+.news-group-title { margin-top: 48px; }
+.work-group-title { margin: 0; }
+
+@media (max-width: 767px) {
+  .yepc-program-tab { flex: 1 1 100%; padding: 12px 16px; text-align: center; }
+  .yepc-quote-empty { padding: 26px 18px; }
+  .membership-box { flex-direction: column; align-items: flex-start; padding: 24px 20px; }
+  .membership-copy h3 { font-size: 21px; }
+  .membership-btn { width: 100%; }
+}
+
+/* ============================================================
+   Animation: гүйлгэх үед гарч ирэх, хуудас нээгдэх, таб солих
+   ============================================================ */
+.js-reveal [data-reveal] { transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); }
+.js-reveal [data-reveal]:not(.is-visible) { opacity: 0; transform: translateY(28px); }
+
+@keyframes ptbIn { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+@keyframes panelIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes navDrop { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+
+.page-title-bar .ptb-captions { animation: ptbIn .9s cubic-bezier(.2,.7,.2,1) both; }
+.header-inner { animation: navDrop .6s ease both; }
+.yepc-program-panel:not([hidden]) { animation: panelIn .5s ease both; }
+.work-section-nav a, .yepc-program-tab, .membership-btn { transition: background-color .25s ease, color .25s ease, transform .25s ease, box-shadow .25s ease; }
+.work-section-nav a:hover { transform: translateY(-2px); }
+.news-item, .lesson, .timeline li, .partner-list li { transition: transform .3s ease, box-shadow .3s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  .js-reveal [data-reveal], .js-reveal [data-reveal]:not(.is-visible) { opacity: 1; transform: none; transition: none; }
+  .page-title-bar .ptb-captions, .header-inner, .yepc-program-panel:not([hidden]), .yepc-program-card.is-open .lesson { animation: none; }
+  * { transition-duration: .01ms !important; }
+}
+
+/* =====================================================================
+   YEPC: хөтөлбөр тус бүрийн ороогддог карт (сэтгэгдэл гулсаж орно)
+   ===================================================================== */
+.yepc-program-list { display: grid; gap: 18px; margin-top: 18px; align-items: start; }
+.yepc-program-card .quote-grid { grid-template-columns: 1fr; }
+@media (min-width: 768px) {
+  .yepc-program-list { grid-template-columns: 1fr 1fr; }
+}
+.yepc-program-card { border: 1px solid #e6ebe3; border-radius: 15px; background: #fff; box-shadow: 0 8px 22px rgba(32,46,35,.045); overflow: hidden; }
+.yepc-program-head {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  width: 100%; padding: 20px 22px; border: 0; background: #f2f7ef;
+  font: inherit; text-align: left; cursor: pointer;
+  transition: background-color .3s ease;
+}
+.yepc-program-head:hover { background: #e9f2e4; }
+.yepc-program-head:focus-visible { outline: 3px solid rgba(69,145,54,.35); outline-offset: -3px; }
+.yepc-program-name { font-size: 19px; font-weight: 700; color: #285d36; line-height: 1.35; }
+.yepc-program-count { color: #7a7f86; font-size: 14px; font-weight: 600; }
+.yepc-program-chevron { margin-left: auto; font-size: 24px; line-height: 1; color: #459136; transition: transform .45s cubic-bezier(.2,.7,.2,1); }
+.yepc-program-card.is-open .yepc-program-chevron { transform: rotate(180deg); }
+.yepc-program-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .6s cubic-bezier(.2,.7,.2,1); }
+.yepc-program-card.is-open .yepc-program-body { grid-template-rows: 1fr; }
+.yepc-program-body-inner { overflow: hidden; min-height: 0; padding: 2px 22px 22px; }
+
+@keyframes lessonIn { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+.yepc-program-card.is-open .lesson { animation: lessonIn .6s cubic-bezier(.2,.7,.2,1) both; }
+.yepc-program-card.is-open .lesson:nth-child(1) { animation-delay: .05s; }
+.yepc-program-card.is-open .lesson:nth-child(2) { animation-delay: .14s; }
+.yepc-program-card.is-open .lesson:nth-child(3) { animation-delay: .23s; }
+.yepc-program-card.is-open .lesson:nth-child(4) { animation-delay: .32s; }
+.yepc-program-card.is-open .lesson:nth-child(5) { animation-delay: .41s; }
+
+@media (max-width: 767px) {
+  .yepc-program-head { padding: 16px 18px; }
+  .yepc-program-name { font-size: 17px; }
+  .yepc-program-body-inner { padding: 2px 16px 16px; }
+}
+
+/* YEPC: дэлгэрэнгүй хуудас руу ордог хөтөлбөрийн карт + буцах холбоос */
+.yepc-entry-card { display: block; text-decoration: none; color: inherit; transition: transform .3s ease, box-shadow .3s ease; }
+.yepc-entry-card:hover { transform: translateY(-4px); box-shadow: 0 16px 34px rgba(32,46,35,.1); }
+.yepc-entry-card:hover .yepc-program-chevron { transform: translateX(4px); }
+.yepc-program-chevron { transition: transform .3s ease; }
+.yepc-entry-body { display: block; padding: 18px 22px 22px; color: #59635b; line-height: 1.65; }
+.yepc-back-link { display: inline-block; margin-bottom: 18px; color: var(--ipyg-deep, #1e552d); font-weight: 700; text-decoration: none; }
+.yepc-back-link:hover { text-decoration: underline; }

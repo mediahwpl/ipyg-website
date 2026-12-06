@@ -143,6 +143,9 @@ function esc(value) {
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
 }
+function cleanRegion(value) {
+  return value === 'intl' ? 'intl' : 'mn';
+}
 function cleanImageUrl(value) {
   const src = String(value || '').trim();
   if (/^https?:\/\//i.test(src)) return src;
@@ -254,6 +257,7 @@ async function handleRequest(req, res) {
           if (body.date !== undefined) item.date = String(body.date).trim();
           if (body.title !== undefined) item.title = String(body.title).trim();
           if (body.text !== undefined) item.text = String(body.text).trim();
+          if (body.region !== undefined) item.region = cleanRegion(body.region);
           if (body.thumbnail !== undefined) item.thumbnail = cleanImageUrl(body.thumbnail);
           if (body.images !== undefined) item.images = Array.isArray(body.images) ? body.images.map(cleanImageUrl).filter(Boolean) : [];
           await writeJSON(newsFile, news);
@@ -269,6 +273,7 @@ async function handleRequest(req, res) {
           date,
           title,
           text,
+          region: cleanRegion(body.region),
           thumbnail: cleanImageUrl(body.thumbnail),
           images: Array.isArray(body.images) ? body.images.map(cleanImageUrl).filter(Boolean) : [],
           createdAt: new Date().toISOString()
