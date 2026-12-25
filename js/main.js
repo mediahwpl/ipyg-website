@@ -172,6 +172,7 @@ async function renderContact() {
     const fbName = String(s.facebook || '');
     const phones = (s.phones || []).filter(Boolean);
     const phoneFirst = phones[0] || '';
+    const dialPhone = phoneFirst.replace(/^\+?976/, '');
     const mail = s.email || '';
     const fbGroup = s.fbGroup || '';
 
@@ -179,8 +180,8 @@ async function renderContact() {
     if (igHandle) { attr('ctIg', 'href', `https://instagram.com/${igHandle}`); attr('ftIg', 'href', `https://instagram.com/${igHandle}`); }
     if (fbName) { label('ctFb', fbName); attr('ftFb', 'href', 'https://facebook.com/' + encodeURIComponent(fbName).replace(/%20/g, '.')); }
     if (fbGroup) attr('ftFb', 'href', fbGroup);
-    if (phoneFirst) { attr('ctPhone', 'href', `tel:+976${phoneFirst}`); label('ctPhone', phones.join(', ')); }
-    if (phones.length) { set('ftPhones', phones.join(', ')); attr('ftPhones', 'href', `tel:+976${phoneFirst}`); }
+    if (phoneFirst) { attr('ctPhone', 'href', `tel:+976${dialPhone}`); label('ctPhone', phones.join(', ')); }
+    if (phones.length) { set('ftPhones', phones.join(', ')); attr('ftPhones', 'href', `tel:+976${dialPhone}`); }
     if (s.address) set('ftAddress', s.address);
     if (phones.length) set('contactPhones', 'Утас: ' + phones.join(' / '));
   } catch {
@@ -224,6 +225,51 @@ function initReveal(root = document) {
   });
 }
 
+/* ---------- Мэдээний ангиллын таб (Монгол / Олон улс) ---------- */
+function initNewsTabs() {
+  const tabs = Array.from(document.querySelectorAll('[data-news-tab]'));
+  const panels = Array.from(document.querySelectorAll('[data-news-panel]'));
+  if (!tabs.length) return;
+
+  const activate = (value, focus = false) => {
+    tabs.forEach((tab) => {
+      const active = tab.dataset.newsTab === value;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      if (active && focus) tab.focus();
+    });
+    panels.forEach((panel) => {
+      panel.hidden = panel.dataset.newsPanel !== value;
+      if (!panel.hidden) {
+        panel.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('is-visible'));
+      }
+    });
+  };
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      activate(tab.dataset.newsTab);
+      history.replaceState(null, '', `#news-${tab.dataset.newsTab}`);
+    });
+    tab.addEventListener('keydown', (event) => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const index = tabs.indexOf(tab);
+      let next = index;
+      if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+      if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+      if (event.key === 'Home') next = 0;
+      if (event.key === 'End') next = tabs.length - 1;
+      activate(tabs[next].dataset.newsTab, true);
+    });
+  });
+
+  const initial = location.hash.match(/^#news-(mn|intl)$/);
+  if (initial) activate(initial[1]);
+}
+
 renderNews();
 renderContact();
+initNewsTabs();
 initReveal();

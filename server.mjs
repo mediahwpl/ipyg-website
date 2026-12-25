@@ -53,7 +53,7 @@ const defaultSettings = {
   instagram: 'ipyg_mongolia',
   facebook: 'IPYG Mongolia',
   fbGroup: '',
-  phones: ['90407111', '96886200'],
+  phones: ['+97699718681', '+97680282558'],
   address: 'Улаанбаатар, Монгол'
 };
 
